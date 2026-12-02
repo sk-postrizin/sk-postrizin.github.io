@@ -98,6 +98,14 @@ h3 { font-family: var(--display); font-weight: 700; font-size: 24px; margin: 0; 
 .lightbox button { position: absolute; top: 12px; right: 12px; background: #fff; color: #0f1612; border: 0; border-radius: 999px; width: 40px; height: 40px; font-size: 20px; cursor: pointer; }
 .card.set img { aspect-ratio: 16 / 9; object-fit: contain; background: #0f1612; }
 @media (min-width: 760px) { .card.set { grid-template-columns: 1.25fr 1fr; grid-template-rows: auto; align-items: center; background: var(--surface); } }
+.lnote { display: none; }
+@media (min-width: 1000px) {
+  .card.set { grid-template-columns: 1.3fr 1fr; grid-template-rows: auto 1fr; align-items: start; }
+  .card.set > img { grid-column: 1; grid-row: 1; }
+  .card.set > .lnote { display: block; grid-column: 1; grid-row: 2; margin: 14px 16px 16px; }
+  .card.set > .body { grid-column: 2; grid-row: 1 / 3; }
+  .card.set > .body > .note { display: none; }
+}
 .setb { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
 .setb label { display: grid; gap: 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .setb select { font: 16px var(--body); padding: 7px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--fg); }
@@ -125,6 +133,10 @@ h3 { font-family: var(--display); font-weight: 700; font-size: 24px; margin: 0; 
 .sizes { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 6px; }
 .size { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--line); }
 .size:last-child { border-bottom: 0; }
+.sizes.two { border: 0; gap: 10px; }
+.sgrp { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; align-self: start; }
+.sgh { font: 700 13px var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--pitch); padding: 7px 10px; border-bottom: 1px solid var(--line); }
+@media (min-width: 1000px) { .sizes.two { grid-template-columns: 1fr 1fr; } .sizes.two .size { padding: 5px 8px; gap: 4px; } .sizes.two .size small { white-space: nowrap; font-size: 12px; } .sizes.two .qty { gap: 2px; } .sizes.two .qty button { width: 30px; height: 30px; font-size: 18px; } .sizes.two .qty input { width: 34px; padding: 4px 1px; } }
 .size.on { background: #5cc47c; color: #0f1612; font-weight: 700; }
 .size.on span small { color: #0f1612; }
 .size span small { color: var(--muted); font-weight: 400; }
@@ -234,7 +246,7 @@ const unit = p => p.price == null ? null : p.price + (printed(p) ? PRINT_PRICE :
 
 // Product catalogue — add new items here. price = Decathlon price in Kč, print = price of printing (text), sizes = [label, hint]
 const KIDS_SIZES = [["113–122 cm","5–6 let"],["123–130 cm","7–8 let"],["131–140 cm","8–9 let"],["141–150 cm","10–11 let"],["151–160 cm","12–13 let"],["161–172 cm","14–15 let"]];
-const JOMA_SIZES = [["6XS","100–108 cm"],["5XS","109–117 cm"],["4XS","118–128 cm"],["3XS","129–140 cm"],["2XS","141–152 cm"],["XS","153–164 cm"],["S","dospělí, hrudník 88–95 cm"],["M","dospělí, hrudník 96–105 cm"],["L","dospělí, hrudník 106–112 cm"],["XL","dospělí, hrudník 113–119 cm"],["2XL","dospělí, hrudník 119–124 cm"],["3XL","dospělí, hrudník 124–129 cm"]];
+const JOMA_SIZES = [["6XS","100–108 cm"],["5XS","109–117 cm"],["4XS","118–128 cm"],["3XS","129–140 cm"],["2XS","141–152 cm"],["XS","153–164 cm"],["S","88–95 cm"],["M","96–105 cm"],["L","106–112 cm"],["XL","113–119 cm"],["2XL","119–124 cm"],["3XL","124–129 cm"]];
 const JOMA_SOCKS = [["31–34","bota 31–34"],["35–38","bota 35–38"],["39–42","bota 39–42"],["43–46","bota 43–46"]];
 const sets = []; // added Joma sets: [{ triko: "3XS", ... }]
 const PRODUCTS = [
@@ -408,7 +420,7 @@ const qty = {}; // key "productId|size" -> count
 let coachUnlocked = false;
 
 // Coach-only products are shipped encrypted (AES-GCM, key from the coach password via PBKDF2) so they are not readable without it
-const COACH_BLOB = "mj/z0qp61rj5V7u4UL82734rfYnuyLwfZ4ogVValiB0417HNmAuX0ULYSmEh/4pKbsRBICLb1ieiLJ8eLXtilx+F4mAe93T1i99/k4QMhoTEQefn5hc1+2kuLcUUnMQLtEt5ELMWs5m1/MLVtsgyqqKzBntq3E0HaXDfEePPz83PHUk0Xdk9oxAcr1wT7B4Qj4CQhh+Ya9Gu2xFfywDnCWEdZsARwoZo9XKpBWTekLufn0yeeeJsUQXuwmdHQyld520BwjJyKPvXm0xVTjdBcCt/5wVHke5If9xoNpJyND9qmYP1xwsaNzXDDbnbxOtwcvG5w0xGUgfLX6PkNvGoW7EgpU1SIcEj7h/7wGo7CyMRNWoOiA7qXlmC4bcJlIMJ8heZ8bIrzx19yj/jmvVeVtBXFB7k39agKLJ9fhEVxmLbfZ9MSL1HuBzojmPo/a2GgFoEua3dhQboBIUp2zL+8fHWgmuGC7nV/gTA/gEgvGQq2hOExQGzj5C3EvRTbAPLgMy9+ze5dKvkSkQJ4FKFkb6HRJG5KcwIAcTpc4PwoTgvRdokIHWdn6clrPt2p/v6MBLbvVqsLroOqwmzKCGWkwjsdmw2WefqIAftv26dslFHKZKBvr2zFcMT3zt/Qsjf7k462/IPzQMjgHPXab12UI29GL7dWk0FB47HRyvbL3WAfJvOpnd4+tgwoE3MsxuLjnkCnP0JKYYgd5c+zwnMP62B+4TbYMYXLL1RkUOgfZfRjep9D7aOUo9ibGf/RoSEnlhDZN2PNb7ZjT65YrNmYiJiHkgkudygfYCRx4z+CGUbro6TRZHTE45ZLVdDYzJ2ojt7j5ip9Ee2qsqk9NZ/gyf54a7yyAS0Fz8dRo8winIyyH0EDU2REcLYL74WxqU0Zt29LGFWhUGRS5nPQmgnjldBJgVnGrwpdBciTEiW/tM9W9oOGp7E0f6ingZM6cfxSe86eIeS+7CXAnpqbuXTptQhurKYzcXm9CsUm/ekUmFYDoTSkFcjx9qviQH9wfpO4gs1EynR37W22AbDHbOaUkTVgT6BEBI3ZdM1qH3SQxK1ROgACRLJ/XLf91ErLYAkb1PO00yocC+lOca1nfMNYQWHYhkqa5BaH06/l74+ruc+wUdBx4wm74uQzbnUBR301gjVWTfac2lKmSEFRUWXUse9a2bzmfUoLBsUO4bKpmMRYFUfK81L+J9i1Y2ROpIcdmwh5+SaL7XzO37Q5cjq5ra0qXnAW0mzXZtIROxnpIL2GPRhcRlkolItA42AqufFAc8ImdSwyEXIm8O16JOFQeek1nMSnRLqqKMcFGdEHI/ytiO+MadrpUiI1TO/I8rwThmCDYLYMM+vqpanv6r1pNzNibRyMXgK1Yr0DxcPfG0H3Ghe0Aw6sZcj7d25dLSEDdBk44+JOqCcsJIfyhBjg0Y/ivxKMTyVGUVP48P7/2Se6i2O++FoF6+mL9HzZzEqTv+z8F1LswKixPKyT/HD9r3AW/i55/E41GH0CXg29+aWFfQJBR85HKNuJTr0FHJuaQc7LrW/U838krveL73PsO1TWZj7iHCVJWd2We9GUM/ooymXi3Zdb0kZe+pDi62khBINF307Rz5CucRVHyVCrY1FBqYfNKvVIaiBSG/YLBcStAU6UHXj+5Q5c42gDpO+mT3XBXPMZb9cJRLhn90L4WxVj1Zd6VsAneqqXCYA2GVS3f0FQFWaJYn7Hdj8tdTGJmTfi74vjH8MDAB2jjS8fuHPPhmAFsRmI5G2mIQr5QPRJkLLtr5G51I6n5ahnwLZgExCPVpDC1QMX7LJV05fMcbj3PHAxLkPLTP5Xe5B/oS2hKV0iuHrtzm1k3iUd3O2oA83K/VTH6LH6FLMFhpp1fcuk1FpTW5JYWyX1Hd/FvkQfkW8UkSHuSArmmkW5+p8vDQwseRoeAwJNFO667ncM+Df";
+const COACH_BLOB = "2Yi4AMa1ifwF37PHSzh39TDNYzoNxD/O5CauJSO84J6VMgJ2YpNmIRXBTgUWMKRg0zfVjD9ubWCJZ9N5r9HHUobszAaNC6Caqm2K8hSq11vKFLW0EDxX28029yPxYKRvMM/eul2AGkr8CVhkP4xnbSpq5T3Flef1jiwSRc6Wc4mB4T4AT2gqL4JWHbzxi9S7g1/HvahgEiu5wMH6MDrGQkmAtaA7lc21RMaUnwbooiB68SfEEfDZ0LsW42wVoEufzL++Rd8jcuXSjbHGCOMxRm8ushAys5ANlaYxZV7OHXoxKad+90vRi113+qbuGCzrvZGVAWGAX3YQupr7otg6dNbIHJJCdL+2NWxIHC83V6BTtCsM/I6RLHcyfO8PP/llieph3bYfOk/FUvUJzNkHAGFy+C5ZjjXtBD8TmaV2Vy/pho5sVJqL4sgiH4OkURjYPRXDTRgOqygu3AiorTS1HVx7NbKtkmn75j+xlHgvs74J8CnQcLmoOiZHdrsjIEfFrMc8r5HmHT2YlllvdCv72ir2exVsTk3vVOvL80PdYZgFJtSlzSZvpYj844gdNxg32P4/vBMo6RfYIi3C88+sbUMPgjeAdGPdMZTajnczs3RaklF0XdakIYBDU/OlsBtyXRwd1e+1FtHaEYijLNyOyww87EsK9q/D6Vge0RLQaPuGd/rbMGI2Dg7EQHAyU0GEsFh+A3PCB/3O9dYPQZzU/Fq+BFEEN+Fv0Q7Ugn8zPl6hpmOlyq/U8VH0HMe8p+jqkpm2GofL9BcQ03/0VFrDkWguaMmFxygCTc7+iZYnBFa+CbHb+rrH9txYK1/e86GQvdYhsC/VnI7+PVWu/EPR/vjFCX9/Hwdz7cY3UUQ01ui7anFRbcaNaxCquMFGyjaGk6gMLsV7v9wKKgg2p7HykIvtFmBxMHGsohID7YEyRBxs4ht4LHIXl74zvif4tqVKJR1havk1mh6QrYmpymf7dcS7ZgL4a0VWGXeiJR68UIe5IZ0BJEFonfzngxWZDmXct4PAeKhSQIdZ1V8xsm4nxrhvxbVN+V4vEuriUXr3VbcS+pKpM8eT32cOrJltnmmIg+0eaiXuySXXxjYtZpDtfEaRCD9jSc0roJETUD4HR9z5h8zHtfo062EEJ91cQkI0NN+H7jNtPZwGz16qeDWpfmvqghC1+XxI3x3ZyeSDKW2sz1sMhRF2QTTCxnLlddmjuwZ2Eq1hKhQQHW80GldjUkJcgx5k8+YrliOg5J8y+VsP+lMCY7xCiCKyktJwkgi+GCnst52NW671q1xNIJcVgagSDvV8AFFZ1/4pH4Fl+EKlg6kk8EIpUvv/FGZdjc0Qra0/fyt8q7nFULMu2ahNtEntpraGTgcNa/pKmcqaW1hawO3Wtd+jfVU+gHmn++vcoBqJpjSIgx+UfHWA3v4DwCxQPBp4CWUhQZ0QGp9KQoFseBipZ95gEDEBRKKg77h76AVewLttalZBmOSRkWJPzjZHF1t7F1VJv/dwW2NnRGGWElWvk5gXmVF1p0ewKLIFeiauHrxEoyTtudPjy1uVcNAyEX/8BfBtQ2TLV8hIe8aur7dQObDEeUDatqRv6bRa2gzpIp/GCz+I2KjDTtfuXYFc3M62nyokGWebatSF32Z2v17Z4eXO/11c0pwBRMpCURYoFpqGbLpYTxUuXMVp/oE7Jtpz8H1vK8GpYtSAsriKuZFDY2ypDJtkqlOSq1ZPxee/yrSuA9wPHu1NGkfecRwXM2d51jzswE97RNzq6staalcK2bv1PUjhOXg47LCEhtW8AAGLr7SJWchqQfzKvUDYxFAa275TpEg3Z/3ET9ACANycdR+7fmKpTk07tzbSRgXmSc72pWFGWo7e5nSWAdPaO9/XYxel1N9kfOPOSPKllyDe4lgKtR/4GPCUhe30RjVyVrnUDPrUUGJU92VxG4Pt";
 const normPass = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, "");
 async function unlockCoach(pass) {
   const raw = Uint8Array.from(atob(COACH_BLOB), c => c.charCodeAt(0));
@@ -469,17 +481,18 @@ function card(p) {
       ? (p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener"><img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"></a>` : `<img${p.wide ? ' class="wide"' : ""} src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">`)
       : `<div class="ph"><img src="${LOGO}" alt=""><span>${esc(p.phText || p.name)}</span></div>`}
     ${p.zoom ? `<button type="button" class="zoombtn" data-full="${esc(p.zoom)}" aria-label="Zvětšit fotku">🔍 Zvětšit</button>` : ""}
+    ${p.feature && p.note ? `<div class="note lnote">${esc(p.note)}</div>` : ""}
     <div class="body">
       <h3>${esc(p.name)}</h3>
       <div class="meta">${[p.brand, p.color].filter(Boolean).map(esc).join(" · ")}${p.url ? ` · <a href="${esc(p.url)}" target="_blank" rel="noopener">na Decathlonu</a>` : ""}${p.sizes === KIDS_SIZES ? ` · <a class="sg" href="https://www.decathlon.cz/size-guide" target="_blank" rel="noopener">průvodce velikostí</a>` : ""}${p.sizes === JOMA_SIZES ? ` · <a class="sg" href="https://www.josport.cz/velikosti-joma/" target="_blank" rel="noopener">tabulka velikostí Joma</a>` : ""}</div>
       <div class="prices"><span class="price">${p.price == null ? "cenu upřesníme" : kc(unit(p))}</span>${printed(p) ? `<span class="print">${kc(p.price)} + logo ~${PRINT_PRICE} Kč</span>` : p.print ? `<span class="print">${esc(p.print)}</span>` : ""}</div>
       ${p.note ? `<div class="note">${esc(p.note)}</div>` : ""}
       ${p.closed ? `<div class="closedmsg">${esc(p.closed)}</div>` : `<button type="button" class="pick">Vybrat velikost a počet <span>▾</span></button>`}
-      ${p.closed ? "" : `<div class="sizes">${p.sizes.map(([s, hint]) => {
+      ${p.closed ? "" : `<div class="sizes${p.sizes === JOMA_SIZES ? " two" : ""}">${(p.sizes === JOMA_SIZES ? [["Děti – podle výšky", p.sizes.slice(0, 6)], ["Dospělí – podle hrudníku", p.sizes.slice(6)]] : [[null, p.sizes]]).map(([title, list]) => (title ? `<div class="sgrp"><div class="sgh">${esc(title)}</div>` : "") + list.map(([s, hint]) => {
         const k = p.id + "|" + s;
         return `<div class="size" data-k="${esc(k)}"><span>${esc(s)} <small>${esc(hint || "")}</small></span>
           <span class="qty"><button type="button" data-d="-1" aria-label="Méně">−</button><input inputmode="numeric" value="0" aria-label="Počet ${esc(s)}"><button type="button" data-d="1" aria-label="Více">+</button></span></div>`;
-      }).join("")}</div>`}
+      }).join("") + (title ? "</div>" : "")).join("")}</div>`}
     </div>
   </article>`;
 }
