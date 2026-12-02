@@ -34,7 +34,28 @@ h1 { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 6vw, 
 .intro p { margin: 0; }
 .deadline { font: 700 20px var(--display); text-transform: uppercase; letter-spacing: .02em; color: #0f1612; background: #5cc47c; border-radius: 6px; padding: 8px 12px; justify-self: start; }
 .deadline b { font-weight: 800; }
-.countdown { display: inline-block; margin-left: 10px; background: #0f1612; color: #5cc47c; border-radius: 4px; padding: 1px 8px; font-variant-numeric: tabular-nums; }
+.board { justify-self: start; background: #0b100d; border: 1px solid #26342b; border-radius: 10px; padding: 10px 14px 12px; box-shadow: inset 0 2px 10px rgba(0,0,0,.6), 0 4px 14px rgba(0,0,0,.25); }
+.board .bh { display: flex; justify-content: space-between; gap: 16px; font: 700 12px var(--display); letter-spacing: .12em; text-transform: uppercase; color: #f5c518; margin-bottom: 8px; }
+.board .bh span:last-child { color: #8a968e; }
+.board .groups { display: flex; gap: 10px; align-items: flex-start; }
+.board .grp { display: grid; justify-items: center; gap: 4px; }
+.board .grp small { font: 700 10px var(--display); letter-spacing: .14em; color: #8a968e; text-transform: uppercase; }
+.board .sep { font: 800 34px/48px var(--display); color: #3a4a40; }
+.flap { position: relative; display: inline-block; width: 32px; height: 48px; margin: 0 1px; perspective: 260px; font: 800 38px/48px var(--display); color: #f3f6f1; font-variant-numeric: tabular-nums; }
+.flap > span { position: absolute; left: 0; right: 0; height: 24px; overflow: hidden; background: linear-gradient(#222e27, #1a241e); text-align: center; backface-visibility: hidden; }
+.flap > span i { display: block; font-style: normal; }
+.flap .u, .flap .fu { top: 0; border-radius: 5px 5px 0 0; }
+.flap .l, .flap .fd { bottom: 0; border-radius: 0 0 5px 5px; background: linear-gradient(#18211c, #141b17); }
+.flap .l i, .flap .fd i { margin-top: -24px; }
+.flap .fu { transform-origin: bottom; z-index: 2; }
+.flap .fd { transform-origin: top; z-index: 2; transform: rotateX(90deg); }
+.flap::after { content: ""; position: absolute; left: 0; right: 0; top: 23px; height: 2px; background: #0b100d; z-index: 3; }
+.flap.go .fu { animation: flapU .22s ease-in forwards; }
+.flap.go .fd { animation: flapD .22s .22s ease-out forwards; }
+@keyframes flapU { to { transform: rotateX(-90deg); } }
+@keyframes flapD { from { transform: rotateX(90deg); } to { transform: rotateX(0); } }
+@media (prefers-reduced-motion: reduce) { .flap.go .fu, .flap.go .fd { animation: none; } .flap .fd { transform: none; } }
+@media (max-width: 420px) { .flap { width: 24px; height: 38px; font-size: 30px; line-height: 38px; } .flap > span { height: 19px; } .flap .l i, .flap .fd i { margin-top: -19px; } .flap::after { top: 18px; } .board .sep { font-size: 26px; line-height: 38px; } .board .groups { gap: 6px; } }
     .joma { border-left: 4px solid var(--pitch); padding: 4px 0 4px 10px; }
 .intro a, .meta a.sg { color: var(--pitch); }
 .jump { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; background: var(--bg); }
@@ -387,7 +408,7 @@ const qty = {}; // key "productId|size" -> count
 let coachUnlocked = false;
 
 // Coach-only products are shipped encrypted (AES-GCM, key from the coach password via PBKDF2) so they are not readable without it
-const COACH_BLOB = "WUpimnwRsTMV56uDEjkuduYKGMy5hPsmstdrf86P02541RIhfkXQqZux4RVHkx9mfr8OJ3VaDLqrpV0+UdyLfpQ7j3hHNj0gwSneqgiHPT6uUHkmaKbeeHly+GPMDR51waylPxTBOfqEldZRuQrnjvLrV5muU0IgotaZkCWZpB7QEW9ZUXihBGj0zB5y6InBdIjbgkUBNlQo6lPDaf0RvsBh/OVzzCdDWSBZR0ACjr4pTkWXqm20g8NQSbSW7Xaez34ubpDpiv0f4/B5Da0kx6wTuOoRYLjH3KqkS3jjUNnBEuOU78l9bSRDRS7RbQxol6gjtBVheAb49tHCl2MX80IbmXH/td5FB32EwnP09rDem1oRJ3KPPAVmzxtm/7zujrjpBkNM4sPkQpHK/hLa+JwZwapApcnPUUJFP4nd3Cj4iwWI5XmrtJVUW8H2iDdSsvNSXs0+gjPjawYs2hHaTAeVPWuQ5KMKS5zDwzrbv/1UK48VoSyodnAbSnP8GLueE53ZEt3ZjvNGxNFJcrZco8PYRc6UI78xrADfhSrDM0cqeQ1Ztof0HhC31H+xLk2pAlOnj+1GHbw57IxiSPs1kfnwro7uqUBKMy4H1zhbZkXm/wGtK/e15wbKLY98PMR7X6dHKJmQxhrsrxeh9ZaiVkJKNRpaKqnFMk1UWeJ9RpqHpS+ZvxzAvK2p7GZDeec5CLYStbFF4K5Kg14VMXXSn3RAaPJNvNDfVBdQ8w/zLdNs7dj5ZyzSOYofHfKrukSQGEao3N/BV1+6kK7eShK3jXfNk77bWS6NFFKxqTY/LZNKmgTV4009Xr+Gf7rkMPp4MJ84JMATiyiJXE9UuuEI98uEx+R/At2gQL4TL7NKR3cNeKBDchq4kVwWTASyFcqGerNkwAfd99t/kJ6ZmE4VBZ0h24GFsK/GeOwoFufsgNKeoLPD0pzg+sOo1T05GhlPc6efEshdsknjNYAGBkVsdy2tqJ2b+ruWVn82vVx5I3arT+UZtvQTB2XS3JRPzKz7WVV8gdnds6NvGpfoM76MFyPIyaJZwb0KPFlmUhh/0VJMMvitq78OQrCBGRBjOuahay4ga2h/Jlk2toOYKXyGLZh2OX+FUH5sp0yYQbVs7ongESr9VszLL3Bgvn0CSIwV+vMRiuXUDif76glTLYSO/j/ye6qKDQqHy/IvCjJM3PU8eCkodby98B0+GF9X+DNo3Xuj/s/7V0qwSHC1OxTOLJawjZGSJ/z+oAMnlZ0UkV574mEGtZHV9+MXnZBZ/kWO/enomYGJN6WVlm0GDNqGmPhqwD9KGLJlg/opeoJfa/1djwguaVKQhFyKpIogi3DjVup6hm1CA+s0QQiVceCGKT455f+JLl8pEziB5ajDpr/9K2zV1jTPN392QYfIXYMo1gOvK4wtNgJoSmsYa1jZyzAkSs4m8E/+pRrHEQ8y56m8mrDyEaSt8idOeYpgGdcthBkjkKk/N7zFhgzp3uLqDCcNw9xL+YPZyvsysfa0Qg+EsRpqR8yJmymfIu8aKKkSiofSm+RZyTM9TEFWwCjDkUOGaR1NUMQ6Pv+ssI3u9JJHlCVMwYgg7gjCrHEnNFFZekI+U9Xe2cBJGJjkFJl+4HxsOCMpZw5znqhOsVIsFufLQtSPjb8quo9LwKeQJ1FB3Y8LBYnE56UFWCPh25TuahlOhZJjQAokir4KmFE4pVnqjaGapuvYSfktwbtrETwZTzSZTx8yG55Sp/KQID41c/kmmPx6KBTtaf4I3vxvOgTcmNVSr9YQ9NcL3hsqYWVWdJ+NzOFFYCve23vYBtpOarhnF5pxb/AsCJmgIsNQMrJo99MbnpYJ2q7oMAUifiz4bqE1ccr+0ipOI0N9qh5xyGezYYR6iIm9P+j5sh9+LgtZsaz4f6Cc6alqzbPf2fGWhxiXz4k3NFMIwOdupIWYyFea";
+const COACH_BLOB = "7PhJuN5FYMCvDGMMYtk32lu07Sm2ZxjaXGc+GQI4sbIDJ1rQ7VZ60ydDUfZ+ja9JmvDbBwvg5G0DQyclbPWYGp19hhvNIkyDgies8vy13ADA/nCU+4yfQQKrtoQvFnHgGjpOPhOp30UeB1I42rAO16h6ipiYptq/ZdBaAKGG6KiJbjIoX+6+s9ZMyy2WDBXbdC27sEB+pDrpYKEId8etgAEEZbkn6I8TWdVOK0hVg/PFhYE+0igMbbzm70W3xTAnJgxwbpqgR68PEZqYlynfkX7y/dja70RJ8xPfY1PtFUJNRrZXMcVWd4EGvxrTnsdUZZ8iJJhymcvzo6PgHJtv6VO0HtQAgBeO6ZxXatHjbbMpOWWw2RfqMgIcq3PfAnN/N1pGWzXFbHzpZqorolZCvB51y1SmZ6Q5LGTNPWqz9lfnJHa6TvEiF/3xwggoDx6FfGJd/aaP2r6b/ypohwfEr/xtPRgxwPEsr3ghXx5nFtLCKpkx+SA87M66pUbphwgmuunEyuhlxuxCRQxXa8Q9zo9Nhe6oL213GvUQ2XTuawJU9n6oF7O24RQ24aJzZonb4XlUkUHr4Geg3clishmkROSjt0LOOXH9ojxAwL0SE+RS07hLA9vhLx/uOnzTndjEmArA3v94O3xjvz5i4YAzvE0VkDtBfbsKjpQVSQeEcdr5g/kck9eVJrWYN/as8jp8L7lc1dUXVUSqxJczIbMBcilkFNMz+gLTSsm5NytJ4lSG+4KNVcNxTyV+aYSbEhhhTeOwuNbJKQ94ozOpqiiUPDrFrhzTpcPAhmy185mwttPsAWbAqJLtiRa9X/+chaHFeZd24QTtomDQH63yVjLrGje+9s5bQ9kaRw6eEivlmJn2bB4jydk/+KFbReZmOr4Gq4aKJX+kPj8bYWfYvoWXcswjyWG3dROfgT6fkIzfQgIXM4mE5IUP4ZKBmQ1Nr+kvRv5kGRqtgFydjc0sN0DR+EMuwj5H6KL6INJgBvTyzsyuXcIW3VaoIKEt5zeGd6qWYR0fXliRGNn2wOqtepxg8QPz7GvVUuQ8kqWVOON1QO6O6uNNG86LHL3Xxpl1G+lgD5TRbO3cr9QN66y2eY5qoCxuSMqgePGconTe/3PSELpeTpQhAEyFMGO13+0gaazFvDdLsqbfGLtpxVSkj2P/VXBWzRhF/LrCT3Am/NayPClfT9A5hu+c/6nuRDN/fRIvM66jL0/s0clN7dXiB4j724nltatGwlqMwgY67LRt7Jn1qAC0cZkiojCr/XsZVDP49p/EHZyXXMFczf6OEgg6tUZXPC01cC3x+XKSb1W88+JduXrd5d3e6VVJrXDYi1PB4ncxJiER+7kF1tBXwDc029uWnC6b0Di4y3B/AjUdCG+qgs2YqjklW/wjFEP0J2lkeOC+avCrBWnWmFP5aB7cBdPqFfatq/vAPcDb8npaVC683vh4JN/sdwic4rOpPzPHWNQg5lhlz14ihhoSO/fhzV9vsd5NRE2rbfwjwoJ8l7I4kFGLBBAISo1/YiFwg6jk9EXyQ9erkIt2yGr7u5PCI1WKeJgVw2sk90/wZj9rsw39SVZTTenyQkhIsnrZZSA8vEOYc6WhrfLYYoK4KwSTDLyKNtgJ8gF5+aLxjc2LJTXod5Yo/mt0Gx95WMpBhevEhwdiy9VpQEwhWGcTgwAjRA1fkTI/+6H3radgQ5JgsdAU5UEnUpoXjyx65eidlJo0GZAcEkrIQF0UjlHQby2MhpltJ2MiyrgvVS/+KBDt/ZbjbqytEVgR21w3xy2zr/SQjsAaT+9PeNwetYYegIBT/7iCwmMizWpTFvqPj6+Nb0AGQgEPN2Ii1JtcK74mRfuFa6JhJwYlzEIlOTnDTldeG6LHaA3a5HbpISXP2T4txl8y7/fBdclzUknpifzV0O4X/rXY6M61NyKB9Z8cJjtvzTr1";
 const normPass = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, "");
 async function unlockCoach(pass) {
   const raw = Uint8Array.from(atob(COACH_BLOB), c => c.charCodeAt(0));
@@ -591,16 +612,31 @@ if (CLOSED()) {
   document.getElementById("deadline").innerHTML = `Objednávky Joma byly uzavřeny ${DEADLINE_TXT}. Děkujeme!`;
   document.getElementById("form").hidden = true;
 } else {
-  // Countdown next to the deadline (display only; reloads at the deadline so the page locks itself)
-  const cd = document.createElement("span"); cd.className = "countdown"; document.getElementById("deadline").append(cd);
-  const pl = (n, a, b, c) => n + " " + (n === 1 ? a : n >= 2 && n <= 4 ? b : c);
+  // Split-flap countdown board like at railway stations (display only; reloads at the deadline so the page locks itself)
+  const board = document.createElement("div");
+  board.className = "board"; board.setAttribute("role", "timer");
+  const grp = (k, label) => `<div class="grp"><div>${('<span class="flap" data-k="' + k + '"><span class="u"><i>0</i></span><span class="l"><i>0</i></span><span class="fu"><i>0</i></span><span class="fd"><i>0</i></span></span>').repeat(2)}</div><small>${label}</small></div>`;
+  board.innerHTML = `<div class="bh"><span>Uzávěrka Joma</span><span>7. 12. · 24:00</span></div><div class="groups">${grp("d", "dny")}<span class="sep">:</span>${grp("h", "hod")}<span class="sep">:</span>${grp("m", "min")}<span class="sep">:</span>${grp("s", "sek")}</div>`;
+  document.getElementById("deadline").insertAdjacentElement("afterend", board);
+  const flip = (el, v) => {
+    const old = el.dataset.v;
+    if (old === v) return;
+    const [u, l, fu, fd] = el.children;
+    el.dataset.v = v;
+    if (old === undefined) { for (const x of el.children) x.firstChild.textContent = v; return; }
+    u.firstChild.textContent = v; l.firstChild.textContent = old; fu.firstChild.textContent = old; fd.firstChild.textContent = v;
+    el.classList.remove("go"); void el.offsetWidth; el.classList.add("go");
+    clearTimeout(el._t); el._t = setTimeout(() => { l.firstChild.textContent = v; el.classList.remove("go"); }, 460);
+  };
   const tick = () => {
     const ms = DEADLINE - new Date();
     if (ms <= 0) { location.reload(); return; }
-    const m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24, mi = m % 60, se = Math.floor(ms / 1000) % 60;
-    cd.textContent = "Zbývá " + (d ? pl(d, "den", "dny", "dní") + " " + pl(h, "hodina", "hodiny", "hodin")
-      : h ? pl(h, "hodina", "hodiny", "hodin") + " " + pl(mi, "minuta", "minuty", "minut")
-      : pl(mi, "minuta", "minuty", "minut") + " " + pl(se, "sekunda", "sekundy", "sekund"));
+    const t = Math.floor(ms / 1000), parts = { d: Math.floor(t / 86400), h: Math.floor(t / 3600) % 24, m: Math.floor(t / 60) % 60, s: t % 60 };
+    for (const k in parts) {
+      const str = String(Math.min(parts[k], 99)).padStart(2, "0");
+      board.querySelectorAll(`.flap[data-k="${k}"]`).forEach((el, i) => flip(el, str[i]));
+    }
+    board.setAttribute("aria-label", `Do uzávěrky zbývá ${parts.d} d ${parts.h} h ${parts.m} min`);
   };
   tick(); setInterval(tick, 1000);
 }
