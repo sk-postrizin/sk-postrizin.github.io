@@ -34,6 +34,7 @@ h1 { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 6vw, 
 .intro p { margin: 0; }
 .deadline { font: 700 20px var(--display); text-transform: uppercase; letter-spacing: .02em; color: #0f1612; background: #5cc47c; border-radius: 6px; padding: 8px 12px; justify-self: start; }
 .deadline b { font-weight: 800; }
+.countdown { display: inline-block; margin-left: 10px; background: #0f1612; color: #5cc47c; border-radius: 4px; padding: 1px 8px; font-variant-numeric: tabular-nums; }
     .joma { border-left: 4px solid var(--pitch); padding: 4px 0 4px 10px; }
 .intro a, .meta a.sg { color: var(--pitch); }
 .jump { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; background: var(--bg); }
@@ -386,7 +387,7 @@ const qty = {}; // key "productId|size" -> count
 let coachUnlocked = false;
 
 // Coach-only products are shipped encrypted (AES-GCM, key from the coach password via PBKDF2) so they are not readable without it
-const COACH_BLOB = "sV3ddSf/Q2a+YdaQmR3Jo40my0C6nH4N+gY8u/+K4qZ+IPOEwwuxFJJIkj7n7zwMG8bhRCG5KbjdQmasgeKm+Mz9APsocZXi6Rz1aKITZ8JV+Ga3jvyvsEO6qVSnSYiPbEoy0XfxbSRQ26dF37BzmYqaX4MxJYxGcULlt1vWYda4i60caftL6ZT7yr2VIVORknQbeYb1Ek5RHoICFHImUrgulscQW4EERCamfeqdVCFWZyzog8FQMiDZ34dk8Z7hBZkrgiBl38ZERGayhClCYP8FxXcRIshBIub719964MhpyClbwU1E3li+T6Fi1rrVbbUKRfeAihaxtD6bcQd3RovzwIVi/vECbdO0D60FO8u8475iITNUaATg5WrUvI4WsDTBAdm7oLTpX2W/zqLQvI17w7mexQPjlD+U+AkI+f9DWVFg9g6ZKdJ1DHCHOX3r+1tYtylFUGU0ehTbIRCnk+HgFQKiKo6lCHHHwI4MiUV/XiCn4j4ZFWnOYoTSglyy9Bq2DHqESLoBIohRMS8z3cnppY2mlcnkzFcT9wUtOyKXjAauJiPsJkznXi52z9LaeK+7Lp9csX2X3VV9NycoVx9NHhNVXWmAl4tVSsHyjOsmh47ZfBQ+NvsXGUheIifrzpc5gn/pilfg/CzRRPleV1wvbIGSz6s6y+5Bh9mOakkLUCEVVz1xc8eOmBR3f9zmaLjKPKb9+h7CmrbkIld+BYVCpyExdTrqQKrN+IxQipH9imc1j6995cyMejbE5Ger72MGGDEUmqetJM+J5CfIfUWvZidM/Xm8pBG/aZq/ky0hCXjr0yyFQpY80Y3BdJtE4LR9KRaHLvNKmfmRtlD2zyJ3BWoRgYXh08zpmG7aAWlyCpeUTpi9xzc8aY/Q6f5AqOyni/FnzKq4INeeNyWUfQDiic9tdN1ud939FJzObOzQdS7snoGF7nVKQ8CKFENcf2lAZcCPPgQSr1vbtUHymDxL4/TE9wBAhrXOycn/HsAosIx6iwQTNQiZjEa0rMwhtxjLavyoD4wdq0GmDQOAQK0/JRuMqAqL8EAMFtA/2g/EFK9qyY6xLYl0ZI9H2m2wXmiuu4MjscdVbERVgnFPdkZ3oMdyCXUq65pZCEmc3cM8zUAZX//ByLlBy4WnyJ29dfw2V7oMC3AbDmubwMJng6soBikRWhE4O7bUimLEhnbVChT2+Vl8W1OCiEtsNQKisRBoOihKq0XivMtPnFhuwJBnjiAjdiE214MGUjA0jKPCUMCf5Y288LkeCJPU2mQnHkMFLHpNKjkMXhwj83da2gAxObrG1pWQhXLSC8rbON84d8TqaQ736D/J64eOxFurHQWqXmr8HJblF+JMow2ZvU49OlrHi3CizP5JnlH1iPaaGyLxiyk98Y+pahAPmdijy8oMftjzH6nBoD3VIf1jtxkPoQAKB/SGfvGADV3yd9tsZPWeo/766M5+am9sEBUjXhXaMMwyIch1ZIhAymfwKcHdo/NSSRehEROMDlpMrxNMqxF+M2qNsYYaJZF1nEzmjOHi7Xrf5rYT9FvhYiiaCBwH/YU6kFdC53JqCBz0QQa1wHRUaZDW90MHvYLXJQLx8EWJCkRSlfzBM1bDI0soY+kagBdwumf4FC30WF8IrqmbqKy87pQQnbCX4M+zP4G/D0ojWHtjal5y3dW+9NRDi+wvYzTBeWpBhvUqfGBui63tXvQgInYuIkWrBYYOCKrKjxYfWgHioU4/0XYy4i0Ewif6TA02DNI1lm7ET3GCyuSZWIlCA5KHpeoH+oZPtFV1j2kEs1Q5C9mXKGNxrodfafL6JDc1Zq6wPr7DPe1J2pQpfXk6xknpiOu1f5TP5oLfcP62HSoHAP16c5N0T1SmuRQcGo3FTGc4Q61scop4vUCAkeWC3SiYHR8dYvTObC+Dme3C5I5G1gvU8knaMjHRmHm5";
+const COACH_BLOB = "WUpimnwRsTMV56uDEjkuduYKGMy5hPsmstdrf86P02541RIhfkXQqZux4RVHkx9mfr8OJ3VaDLqrpV0+UdyLfpQ7j3hHNj0gwSneqgiHPT6uUHkmaKbeeHly+GPMDR51waylPxTBOfqEldZRuQrnjvLrV5muU0IgotaZkCWZpB7QEW9ZUXihBGj0zB5y6InBdIjbgkUBNlQo6lPDaf0RvsBh/OVzzCdDWSBZR0ACjr4pTkWXqm20g8NQSbSW7Xaez34ubpDpiv0f4/B5Da0kx6wTuOoRYLjH3KqkS3jjUNnBEuOU78l9bSRDRS7RbQxol6gjtBVheAb49tHCl2MX80IbmXH/td5FB32EwnP09rDem1oRJ3KPPAVmzxtm/7zujrjpBkNM4sPkQpHK/hLa+JwZwapApcnPUUJFP4nd3Cj4iwWI5XmrtJVUW8H2iDdSsvNSXs0+gjPjawYs2hHaTAeVPWuQ5KMKS5zDwzrbv/1UK48VoSyodnAbSnP8GLueE53ZEt3ZjvNGxNFJcrZco8PYRc6UI78xrADfhSrDM0cqeQ1Ztof0HhC31H+xLk2pAlOnj+1GHbw57IxiSPs1kfnwro7uqUBKMy4H1zhbZkXm/wGtK/e15wbKLY98PMR7X6dHKJmQxhrsrxeh9ZaiVkJKNRpaKqnFMk1UWeJ9RpqHpS+ZvxzAvK2p7GZDeec5CLYStbFF4K5Kg14VMXXSn3RAaPJNvNDfVBdQ8w/zLdNs7dj5ZyzSOYofHfKrukSQGEao3N/BV1+6kK7eShK3jXfNk77bWS6NFFKxqTY/LZNKmgTV4009Xr+Gf7rkMPp4MJ84JMATiyiJXE9UuuEI98uEx+R/At2gQL4TL7NKR3cNeKBDchq4kVwWTASyFcqGerNkwAfd99t/kJ6ZmE4VBZ0h24GFsK/GeOwoFufsgNKeoLPD0pzg+sOo1T05GhlPc6efEshdsknjNYAGBkVsdy2tqJ2b+ruWVn82vVx5I3arT+UZtvQTB2XS3JRPzKz7WVV8gdnds6NvGpfoM76MFyPIyaJZwb0KPFlmUhh/0VJMMvitq78OQrCBGRBjOuahay4ga2h/Jlk2toOYKXyGLZh2OX+FUH5sp0yYQbVs7ongESr9VszLL3Bgvn0CSIwV+vMRiuXUDif76glTLYSO/j/ye6qKDQqHy/IvCjJM3PU8eCkodby98B0+GF9X+DNo3Xuj/s/7V0qwSHC1OxTOLJawjZGSJ/z+oAMnlZ0UkV574mEGtZHV9+MXnZBZ/kWO/enomYGJN6WVlm0GDNqGmPhqwD9KGLJlg/opeoJfa/1djwguaVKQhFyKpIogi3DjVup6hm1CA+s0QQiVceCGKT455f+JLl8pEziB5ajDpr/9K2zV1jTPN392QYfIXYMo1gOvK4wtNgJoSmsYa1jZyzAkSs4m8E/+pRrHEQ8y56m8mrDyEaSt8idOeYpgGdcthBkjkKk/N7zFhgzp3uLqDCcNw9xL+YPZyvsysfa0Qg+EsRpqR8yJmymfIu8aKKkSiofSm+RZyTM9TEFWwCjDkUOGaR1NUMQ6Pv+ssI3u9JJHlCVMwYgg7gjCrHEnNFFZekI+U9Xe2cBJGJjkFJl+4HxsOCMpZw5znqhOsVIsFufLQtSPjb8quo9LwKeQJ1FB3Y8LBYnE56UFWCPh25TuahlOhZJjQAokir4KmFE4pVnqjaGapuvYSfktwbtrETwZTzSZTx8yG55Sp/KQID41c/kmmPx6KBTtaf4I3vxvOgTcmNVSr9YQ9NcL3hsqYWVWdJ+NzOFFYCve23vYBtpOarhnF5pxb/AsCJmgIsNQMrJo99MbnpYJ2q7oMAUifiz4bqE1ccr+0ipOI0N9qh5xyGezYYR6iIm9P+j5sh9+LgtZsaz4f6Cc6alqzbPf2fGWhxiXz4k3NFMIwOdupIWYyFea";
 const normPass = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, "");
 async function unlockCoach(pass) {
   const raw = Uint8Array.from(atob(COACH_BLOB), c => c.charCodeAt(0));
@@ -589,6 +590,19 @@ if (DECA_HIDDEN) document.body.classList.add("nodeca");
 if (CLOSED()) {
   document.getElementById("deadline").innerHTML = `Objednávky Joma byly uzavřeny ${DEADLINE_TXT}. Děkujeme!`;
   document.getElementById("form").hidden = true;
+} else {
+  // Countdown next to the deadline (display only; reloads at the deadline so the page locks itself)
+  const cd = document.createElement("span"); cd.className = "countdown"; document.getElementById("deadline").append(cd);
+  const pl = (n, a, b, c) => n + " " + (n === 1 ? a : n >= 2 && n <= 4 ? b : c);
+  const tick = () => {
+    const ms = DEADLINE - new Date();
+    if (ms <= 0) { location.reload(); return; }
+    const m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24, mi = m % 60, se = Math.floor(ms / 1000) % 60;
+    cd.textContent = "Zbývá " + (d ? pl(d, "den", "dny", "dní") + " " + pl(h, "hodina", "hodiny", "hodin")
+      : h ? pl(h, "hodina", "hodiny", "hodin") + " " + pl(mi, "minuta", "minuty", "minut")
+      : pl(mi, "minuta", "minuty", "minut") + " " + pl(se, "sekunda", "sekundy", "sekund"));
+  };
+  tick(); setInterval(tick, 1000);
 }
 render(); update();
 document.getElementById("coachForm").addEventListener("submit", async e => {
