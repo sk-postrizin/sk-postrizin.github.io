@@ -232,13 +232,13 @@ footer { color: var(--muted); font-size: 14px; }
 <div class="bar" id="bar" hidden><span id="barTxt"></span><a href="#form">Dokončit objednávku ↓</a></div>
 
 <script>
-const UPDATED = "27. 11. 2026";
+const UPDATED = "14. 12. 2026";
 const DEADLINE = new Date("2026-12-08T00:00:00+01:00"); // Joma orders close at the end of 7. 12. 2026
 const DEADLINE_TXT = "7. 12. 2026";
 const CLOSED = () => new Date() >= DEADLINE;
-// Decathlon training items are hidden for now (coach section, scarves and hats stay) – set to false to show them again
+// Decathlon training items are hidden from the public for now; they appear once a coach unlocks the page with the password. Set to false to show them to everyone
 const DECA_HIDDEN = true;
-const visible = p => !(DECA_HIDDEN && p.cat !== "Pro trenéry" && /decathlon\.cz/.test(p.url || "")) && !(p.brand === "Joma" && CLOSED()); // Joma disappears after the deadline
+const visible = p => !(DECA_HIDDEN && !coachUnlocked && p.cat !== "Pro trenéry" && /decathlon\.cz/.test(p.url || "")) && !(p.brand === "Joma" && CLOSED()); // Joma disappears after the deadline
 const PRINT_DEFAULT = "logo"; // product gets the club logo printed (always, same for everyone)
 const PRINT_PRICE = 60;
 const printed = p => p.print === PRINT_DEFAULT;
@@ -420,7 +420,7 @@ const qty = {}; // key "productId|size" -> count
 let coachUnlocked = false;
 
 // Coach-only products are shipped encrypted (AES-GCM, key from the coach password via PBKDF2) so they are not readable without it
-const COACH_BLOB = "FZW8fGdJS8NP4G0cptGVOiV+LZIEm5IMl4PHFVAeea8mspfn6DOf/LixmeaIJWl044hiXXU05cGJS75nH+gAbwn3/3t+NcSRgw7I7L4fbmQsPzPSYbmu++7e024/6ktQ0GpvZ0TNaGlgjfQtfxejylq4bmVzZ/CGEZWZbiqSB0KIPZo3s5dRpib6XirLAN3gDCFFB7qenEuhwrqHUsv4FvKs7a01f3lg5MVMlORoKlvdS+chP4qJTdjc/LYfMmsit1PE3OykpeZ5IOtGUFgUkSGI+O6JC92tGvP98qr08ip1m0L/Wl0Hj1M/C9kZwSRhUFCNwA7T5mZscrEmMor32axN431Mb8PVpVk9Goz0JWJYMPU9F27u3vRzZI30ZnMXBD7atT/Kw/PeFm3bCgsQoxAazdM+ETPmLRoRhzDMfYpUBVWoRy3kKuAjw+IF7iiQK5mEzhsDGkZWD1iKBpdeVLk3uDsE8a6R+g/cHo08hdCXx8IWNqrgGZaOMqPLk7Q3OEB1Ru3neGprkGwS+oyKzDR+H/4zvbRgjR+zJYp4wfySNX7A2lz7v29QxtcJp84qu2hNk/MEI/iqRQbaFUdNkNtU/6Jk8JLT23stOdxl5q1+HGoDH38vwOxk/+wUPJ6Nt9TQEdU4NvzWm+Ts44fxAukj/bI4h7hZ2eCW/q+nNQ0pk9JCpDrSThZp56xtrf6OX1KkQqzNYTFW/Xef8J4w/ydkbFiomCU6pzOxv6bX0jPnkfFyoE4DReKizEjuTSFC02HqHbce27H0lYdkCSBVSJfuAS6AJCFa/6c3jyc+7IZ2/TF1k63DRgwpBMk9pFgjP3Xmpihs0Jk9hRX0mcLyCVmdt9p4hlNX8uv8uoXiPC/c6mR5duVyxXvB33tLyNsK1Y4+S/3kB9GCE4Mm3mBAkxWSlfpx8cfQJYbYrNlrRwPQqv4WtoZaffJJcxofWrcry9ye2upPCQb+nTzrbCnmpFOkzPxw1Hnwu+eglCXJmku8taoYts60YLSWr32NQRhQZAZiFhEqof7QrHyQ1U1TyKw8gxaxIMdpZp/GsiiXh2kRPJ7iGfOTLdOVRMfYlfSEwhsoo9EC82fqfgOCJfZA929X8IzdpgsVo07vSwRVjGGRIcFIc6rxDKwIVQsjJMt7++TLDvKxOWr0Ptyy4VF/daUiu5np+2alKBkl24njiD3cCjww8mwbbr97tECqe/pGACVXLVGCqzQS/kCm9X4r6QTAgYwY3GvGcQ+C0DILlIJF8pTQUfhu76Kg6jqUCXKQnNUG0HRYAoG3TJ0NHY5cktIXzuE3rnqpKzbIrnDL6qfiklDpGbUsCWp8aVDUZk7OwaqW3jFE5U6V6dMLhH7pyqhVjZWGuSWiEhI39kew8ILdpsrQq+smZdtiv07LOA8k1h2Ozoy1BnT0+M5GMyZVVAfnF/ntAk1fDnO4bp9f6zoU7zH/byVnQQNAU+NIYg6ZCIQRI8lSK1cb61Dg3AEt1q3ADcafGkLt/zaku3M4s+hhw1smxNG5LHLmaLs6yzxU7tMr2WLdE+VRgtXBukB+Fi3H/J88gCLQRTRvDvZ5oV67xYR+3m1wKW2H7DZLGCT3bYREc0CEAo65aBGvyu1pEGFnr30kr7ZtaM/KgLCUkDxb5o/j5fCyq6PmHE7k+HI0k5hGK7oTuxaJI2nWsCqKjUbv/843pl+BxZuN8yd+dQLnmdy4qa3q4BoP2odILWrDj0C1c+iR7nEtgNvYZVlBPpcxxy8DvqNX71K0kqTITGyBpnFF/lGT39syfPFtL1uf9Xx03nXg6PIJDlU2JHCpI9YHK5ZflHXFW1Or6EsPHugXWlGFOkEykwx4iHEGDjgMMeV+6zBbgH8Mav0DKw/hCqcVYyOaPHob0+4o1iqV0+iiSNFCephHJ2+dR6/5nNagrSQCzGNo/CmCwpNfUFPor8Yw";
+const COACH_BLOB = "Pl+TtzJK0V41WDnKqCJp9sml/eWj6tgTADG7p0dpWIYVl8cFnjq9GwdlxzWm2lkLRhdCCfG88ZXHwk0FkmYBI571YceR9U/OtxFRBFe7Q7v0KOyy8b3x35XrQZhamEajAtAI/TSK/kgpmwWessr5+SsghLiqHCoW9EkG99SESgs6VeRSHtJSOd26xz7XqB7R0JVk9zZ/yPDN9anqLvfUM7zvzP4+c11UoCA0/JegzfGzao58/ZNNGO41EkjuVZ8trKdxwH+8su9vQcmXl83nBmTsnv17T8IUNzwaweybBGrSrSOBuiNQT2tYWyfQtT9Ap8DFxj3IF7EbKKytcsTKnioAQC2fKK2ybFGDs+ipX5Itp0iGJbyhw7kp1LznVNSxZpg8Rrv4NAlqmggQu+5t7+YzMRhVmS4cZB5zbKwUgy1U7y0X8BcV1ujzb/qhd3dB2qgKDmXB+38iouR9V1GRAxj0b4MLqR3OriskAOAJh75grz4NF83X8STur71Lg8D6UDGy53trP8+rjm7Ujn22aoeTqUa8icxpwaiiaApx9ENhG/QYwOyJfaDtkKxJhmIDeA1xRvFvPRqtjZFWi5PcvPXvKmFJIcrpJTxrUiIyr1Z+F07rEjpjq9LAN2Rw5eQ72QUm4MfkC1h+277ipZVqbeBKTLuhQJLHLn2CTCDFwTu+17gBWPwKsKkW5jRXwlDqbHwVlbtOM3vG1XgaOV+TaTyyej3H/oXlVEUhZwH8SGdoo/UqfTSHR6dcCjhlpIVgzuFyATlYHoGywMFn7zL7NUvwtDifAg0d+/z+pBfOu1bA55SnVVikmCRkcVgitHXCjT0UE02chIWYWlSG2MV5gwzhGqPFmpv6bJ32RlKq3BqYcEcVbQMoAWCXa1AAeN9/zYlC2BuroNYKqsKD2JyTiQSmUNJcr5npIVuiYoyR8szT8U37/FAX0U0Zi9XyyNrlFBgZ+uaWdFSGxfwFRmbeY+4aa62gebup8RahYS/bzAluJOSwwb7IN3sfdbOdntkfx9IGkHViYwmJvXo573SEWJ3IrQgYGBkfEKma4Vb9LeTldA0RiN5YRHyrlAw+goW4AMYkLGoxoloeEVcB6JnRqHfmuSL8MYXF1SB8oPrBTi/hI0l9e3BbhcIwrlZ0ng1LAp+4uoeqBzpTkwGujgpUBwfYopX2ZNU74NFDOpCzfwdnLZPQEXFbLR+noioTQiagWHu7Wns+FrbtPOPDsbnPfaSxHQ1vZUt4zfN9YrSVWu4FaIBteM0gJB1jhxinMP/zkKO4rGzDQB+XUvxMX2h2pXfyOS1qDpqg7BOp6muE0rMg9f3j5sYVMFHA9MsNUR6cAvOIp7jZlAMsCNzwDs9XTQSeJh6NP18Qf11LlISPPE2cD7bCiZyOgiwO";
 const normPass = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, "");
 async function unlockCoach(pass) {
   const raw = Uint8Array.from(atob(COACH_BLOB), c => c.charCodeAt(0));
@@ -432,6 +432,7 @@ async function unlockCoach(pass) {
   coachUnlocked = true;
   try { sessionStorage.setItem("coachPass", pass); } catch {}
   document.getElementById("coach").hidden = true;
+  document.body.classList.remove("nodeca");
   render(); update();
   return items;
 }
@@ -658,7 +659,7 @@ render(); update();
 document.getElementById("coachForm").addEventListener("submit", async e => {
   e.preventDefault();
   const m = document.getElementById("coachMsg"); m.textContent = "";
-  try { const items = await unlockCoach(document.getElementById("coachPass").value); document.getElementById(slug(items[0].cat))?.scrollIntoView({ behavior: "smooth" }); }
+  try { await unlockCoach(document.getElementById("coachPass").value); document.getElementById("cats").scrollIntoView({ behavior: "smooth" }); }
   catch { m.textContent = "Špatné heslo."; }
 });
 try { const sp = sessionStorage.getItem("coachPass"); if (sp) unlockCoach(sp).catch(() => sessionStorage.removeItem("coachPass")); } catch {}
